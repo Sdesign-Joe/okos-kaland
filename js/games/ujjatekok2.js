@@ -35,7 +35,8 @@
       const labels = ns => { const o = {}; ns.forEach(n => { o[n] = C.fmt(n); }); return o; };
       const change = nItems === 1 || Math.random() < 0.5;
       if (change) {
-        const note = C.pay.find(x => x > sum) || C.pay[C.pay.length - 1];
+        // a legkisebb bankjegy, ami több az árnál; ha egy sem elég, kerek összeggel fizet (így sosem negatív a visszajáró)
+        const note = C.pay.find(x => x > sum) || Math.ceil((sum + 1) / 100) * 100;
         const ans = note - sum;
         const q = { hu: `${C.fmt(note)}-os pénzzel fizetsz. Mennyi a visszajáró?`, ro: `Plătești cu ${C.fmt(note)}. Cât primești rest?`, en: `You pay with ${C.fmt(note)}. How much change do you get?` }[lang];
         const opts = options(ans, near(ans, [step, step * 2, step * 5, step * 10]), 4);

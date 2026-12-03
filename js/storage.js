@@ -2,25 +2,30 @@
 (function () {
   'use strict';
 
-  const mem = {}; // tartalék, ha a localStorage nem elérhető (pl. privát ablak)
+  // tartalék a memóriában (JSON-szövegként), ha a localStorage nem elérhető vagy megtelt (pl. privát ablak, sok mentett mese).
+  // Ha egy kulcs mentése nem sikerült, onnantól a memóriában lévő friss értéket használjuk, nem a régit a tárolóból.
+  const mem = {}, failed = new Set();
+  const parse = (v, def) => { try { return v == null ? def : JSON.parse(v); } catch (e) { return def; } };
 
   function load(key, def) {
+    if (failed.has(key)) return parse(mem[key], def);
     try {
       const v = localStorage.getItem(key);
-      return v == null ? (key in mem ? mem[key] : def) : JSON.parse(v);
+      return v == null ? parse(mem[key], def) : parse(v, def);
     } catch (e) {
-      return key in mem ? mem[key] : def;
+      return parse(mem[key], def);
     }
   }
   function save(key, val) {
-    mem[key] = val;
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* nincs tároló */ }
+    const json = JSON.stringify(val);
+    mem[key] = json;
+    try { localStorage.setItem(key, json); failed.delete(key); } catch (e) { failed.add(key); }
   }
 
   const DEFAULT_SETTINGS = { sound: true, autoSpeak: false, roundLen: 8 }; // a nyelvet első induláskor a böngésző nyelvéből választjuk (i18n.js)
 
   const store = {
-    profiles() { return load('gj_profiles', []).map(p => store.fix(p)); },
+    profiles() { return load('gj_profiles', []).filter(p => p && typeof p === 'object' && p.id).map(p => store.fix(p)); },
     saveProfiles(p) { save('gj_profiles', p); },
     get(id) { return store.profiles().find(p => p.id === id) || null; },
 

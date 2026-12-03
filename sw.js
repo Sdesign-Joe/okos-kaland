@@ -1,5 +1,5 @@
 /* Okos Kaland – service worker (automatikusan generálva: node tools/build-sw.js) */
-const CACHE = 'okos-kaland-202611221327';
+const CACHE = 'okos-kaland-202612030743';
 const FILES = ["./index.html",
   "./hu.html",
   "./ro.html",
